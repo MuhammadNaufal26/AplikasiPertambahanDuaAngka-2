@@ -1,6 +1,10 @@
 
 import javax.swing.JOptionPane;
-
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
+import java.awt.Color;
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
@@ -17,8 +21,32 @@ public class PertambahanDuaAngka extends javax.swing.JFrame {
      */
     public PertambahanDuaAngka() {
         initComponents();
+        hasilField.setEditable(false); // Memastikan kolom hasil tidak bisa diketik manual
+        // Memasang filter dokumen terlebih dahulu agar bisa menerima teks placeholder
+        setupPasteValidation();
+        // Menampilkan teks pembantu saat aplikasi pertama kali dibuka
+        inisialisasiPlaceholder();
     }
-
+    
+    /**
+     * Menampilkan teks pembantu (placeholder) awal
+     */
+    private void inisialisasiPlaceholder()
+    {
+        setPlaceholder(angka1Field, "input angka 1");
+        setPlaceholder(angka2Field, "input angka 2");
+    }
+    
+    /**
+     * Helper untuk menampilkan teks pembantu (placeholder)
+     */
+    private void setPlaceholder(javax.swing.JTextField field, String text) 
+    {
+        field.setText(text);
+        field.setForeground(Color.GRAY);
+    }
+    
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -34,28 +62,25 @@ public class PertambahanDuaAngka extends javax.swing.JFrame {
         jLabel3 = new javax.swing.JLabel();
         angka1Field = new javax.swing.JTextField();
         angka2Field = new javax.swing.JTextField();
-        jButton1 = new javax.swing.JButton();
+        btnTambah = new javax.swing.JButton();
         jLabel4 = new javax.swing.JLabel();
         hasilField = new javax.swing.JTextField();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
+        btnHapus = new javax.swing.JButton();
+        btnKeluar = new javax.swing.JButton();
+        btnLanjut = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel1.setText("Aplikasi Pertambahan Dua Angka");
 
-        jLabel2.setText("Angka 1");
+        jLabel2.setText("Angka 1 :");
 
-        jLabel3.setText("Angka 2");
+        jLabel3.setText("Angka 2 :");
 
         angka1Field.addFocusListener(new java.awt.event.FocusAdapter() {
             public void focusGained(java.awt.event.FocusEvent evt) {
                 angka1FieldFocusGained(evt);
-            }
-        });
-        angka1Field.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                angka1FieldActionPerformed(evt);
             }
         });
         angka1Field.addKeyListener(new java.awt.event.KeyAdapter() {
@@ -69,44 +94,41 @@ public class PertambahanDuaAngka extends javax.swing.JFrame {
                 angka2FieldFocusGained(evt);
             }
         });
-        angka2Field.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                angka2FieldActionPerformed(evt);
-            }
-        });
         angka2Field.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyTyped(java.awt.event.KeyEvent evt) {
                 angka2FieldKeyTyped(evt);
             }
         });
 
-        jButton1.setText("Tambah");
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
+        btnTambah.setText("Tambah");
+        btnTambah.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
+                btnTambahActionPerformed(evt);
             }
         });
 
-        jLabel4.setText("Hasil");
+        jLabel4.setText("Hasil :");
 
         hasilField.setEditable(false);
-        hasilField.addActionListener(new java.awt.event.ActionListener() {
+
+        btnHapus.setText("Hapus");
+        btnHapus.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                hasilFieldActionPerformed(evt);
+                btnHapusActionPerformed(evt);
             }
         });
 
-        jButton2.setText("Hapus");
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
+        btnKeluar.setText("Keluar");
+        btnKeluar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
+                btnKeluarActionPerformed(evt);
             }
         });
 
-        jButton3.setText("Keluar");
-        jButton3.addActionListener(new java.awt.event.ActionListener() {
+        btnLanjut.setText("use");
+        btnLanjut.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton3ActionPerformed(evt);
+                btnLanjutActionPerformed(evt);
             }
         });
 
@@ -115,48 +137,52 @@ public class PertambahanDuaAngka extends javax.swing.JFrame {
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(22, 22, 22)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                        .addComponent(jLabel2)
-                        .addComponent(jLabel3))
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jLabel2)
+                    .addComponent(jLabel3)
                     .addComponent(jLabel4))
                 .addGap(12, 12, 12)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel1)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jButton1)
+                        .addComponent(btnTambah)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jButton2)
+                        .addComponent(btnHapus)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jButton3))
+                        .addComponent(btnKeluar))
                     .addComponent(angka2Field)
                     .addComponent(hasilField)
                     .addComponent(angka1Field))
-                .addGap(21, 21, 21))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnLanjut, javax.swing.GroupLayout.PREFERRED_SIZE, 52, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(17, 17, 17))
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(53, 53, 53)
+                .addComponent(jLabel1)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(22, 22, 22)
+                .addGap(20, 20, 20)
                 .addComponent(jLabel1)
                 .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
                     .addComponent(angka1Field, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGap(15, 15, 15)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(angka2Field, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel3))
-                .addGap(17, 17, 17)
+                .addGap(15, 15, 15)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel4)
-                    .addComponent(hasilField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                    .addComponent(hasilField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnLanjut))
+                .addGap(14, 14, 14)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton1)
-                    .addComponent(jButton2)
-                    .addComponent(jButton3))
+                    .addComponent(btnTambah)
+                    .addComponent(btnHapus)
+                    .addComponent(btnKeluar))
                 .addContainerGap(22, Short.MAX_VALUE))
         );
 
@@ -167,85 +193,181 @@ public class PertambahanDuaAngka extends javax.swing.JFrame {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(21, 21, 21)
+                .addGap(30, 30, 30)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(28, Short.MAX_VALUE))
+                .addContainerGap(19, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(15, 15, 15)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(23, Short.MAX_VALUE))
+                .addContainerGap(13, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void angka1FieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_angka1FieldActionPerformed
+    
+    private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_angka1FieldActionPerformed
+        String txt1 = angka1Field.getText();
+        String txt2 = angka2Field.getText();
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-        try {
-            double angka1 = Double.parseDouble(angka1Field.getText());
-            double angka2 = Double.parseDouble(angka2Field.getText());
-            double hasil = angka1 + angka2;
+        // Validasi agar teks placeholder atau kolom kosong tidak ikut dihitung
+        if (txt1.equals("input angka 1") || txt2.equals("input angka 2") || txt1.trim().isEmpty() || txt2.trim().isEmpty()) 
+        {
+            JOptionPane.showMessageDialog(this, "Kolom tidak boleh kosong!", "Error", JOptionPane.ERROR_MESSAGE);
+            return; 
+        }
+        
+        try 
+        {
+            double angka1 = Double.parseDouble(txt1.trim());
+            double angka2 = Double.parseDouble(txt2.trim());
+            double hasil = angka1 + angka2; 
+            
             hasilField.setText(String.valueOf(hasil));
-            } catch (NumberFormatException e) {
-                JOptionPane.showMessageDialog(this, "Masukkan angka yang valid!",
-                "Error", JOptionPane.ERROR_MESSAGE);
-            }
-    }//GEN-LAST:event_jButton1ActionPerformed
-
-    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+        } 
+        catch (NumberFormatException e) 
+        {
+            JOptionPane.showMessageDialog(this, "Masukkan format angka yang valid!", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnTambahActionPerformed
+    
+    /**
+     * Handler Tombol Keluar:
+     * Menutup seluruh aplikasi.
+     */
+    private void btnKeluarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKeluarActionPerformed
         // TODO add your handling code here:
         System.exit(0);
-    }//GEN-LAST:event_jButton3ActionPerformed
+    }//GEN-LAST:event_btnKeluarActionPerformed
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    /**
+     * Handler Tombol Hapus:
+     * Mengosongkan field hasil dan menampilkan kembali teks placeholder.
+     */
+    private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
         // TODO add your handling code here:
-        angka1Field.setText("");
-        angka2Field.setText("");
+        setPlaceholder(angka1Field, "input angka 1");
+        setPlaceholder(angka2Field, "input angka 2");
         hasilField.setText("");
-        angka1Field.requestFocus();
-    }//GEN-LAST:event_jButton2ActionPerformed
-
+        btnHapus.requestFocus();
+    }//GEN-LAST:event_btnHapusActionPerformed
+    
+    /**
+     * Handler KeyTyped Angka 1:
+     * Memanggil fungsi penyaring karakter saat user mengetik.
+     */
     private void angka1FieldKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_angka1FieldKeyTyped
         // TODO add your handling code here:
-        char c = evt.getKeyChar();
-        if (!Character.isDigit(c) && c != '.') {
-        evt.consume(); // Menolak input non-angka
-        }       
+        filterInput(evt, angka1Field.getText());
     }//GEN-LAST:event_angka1FieldKeyTyped
 
-    private void angka2FieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_angka2FieldActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_angka2FieldActionPerformed
-
+    /**
+     * Handler KeyTyped Angka 2:
+     * Memanggil fungsi penyaring karakter saat user mengetik.
+     */
     private void angka2FieldKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_angka2FieldKeyTyped
         // TODO add your handling code here:
-        char c = evt.getKeyChar();
-        if (!Character.isDigit(c) && c != '.') {
-        evt.consume(); // Menolak input non-angka
-        }     
+        filterInput(evt, angka2Field.getText());
     }//GEN-LAST:event_angka2FieldKeyTyped
-
+    
+    /**
+     * Handler Fokus Angka 1:
+     * Menghapus placeholder saat user mengklik kotak input pertama.
+     */
     private void angka1FieldFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_angka1FieldFocusGained
         // TODO add your handling code here:
-        angka1Field.setText("");
+        if (angka1Field.getText().equals("input angka 1")) 
+        {
+            angka1Field.setText("");
+            angka1Field.setForeground(Color.BLACK);
+        }
     }//GEN-LAST:event_angka1FieldFocusGained
-
+    
+    /**
+     * Handler Fokus Angka 2:
+     * Menghapus placeholder saat user mengklik kotak input kedua.
+     */
     private void angka2FieldFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_angka2FieldFocusGained
         // TODO add your handling code here:
-        angka1Field.setText("");
+        if (angka2Field.getText().equals("input angka 2")) 
+        {
+            angka2Field.setText("");
+            angka2Field.setForeground(Color.BLACK);
+        }
     }//GEN-LAST:event_angka2FieldFocusGained
 
-    private void hasilFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_hasilFieldActionPerformed
+    private void btnLanjutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLanjutActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_hasilFieldActionPerformed
+        String hasil = hasilField.getText().trim();
 
+        // Validasi: Cek apakah sudah ada hasil yang bisa ditransfer
+        if (hasil.isEmpty()) 
+        {
+            JOptionPane.showMessageDialog(this, "Tidak ada hasil untuk ditransfer!", "Peringatan", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // Pindahkan hasil ke angka1Field dan ubah warna jadi hitam (bukan placeholder)
+        angka1Field.setText(hasil);
+        angka1Field.setForeground(Color.BLACK);
+
+        // Reset field lainnya ke kondisi awal
+        setPlaceholder(angka2Field, "input angka 2");
+        hasilField.setText("");
+
+        // Fokuskan kursor ke angka2Field agar user bisa langsung input angka berikutnya
+        angka2Field.requestFocus();
+    }//GEN-LAST:event_btnLanjutActionPerformed
+
+    /**
+     * Logika Penyaring:
+     * Memastikan hanya angka, titik, dan minus yang bisa diketik oleh keyboard.
+     */
+    private void filterInput(java.awt.event.KeyEvent evt, String currentText) 
+    {
+        char c = evt.getKeyChar();
+        
+        // Lewati filter jika teks masih berupa placeholder (agar huruf tidak terblokir)
+        if (currentText.contains("input")) 
+        {
+            return;
+        }
+
+        if (!Character.isDigit(c) && c != '.' && c != '-' && c != '\b') 
+        {
+            evt.consume();
+        }
+    }
+    
+    /**
+     * Inisialisasi DocumentFilter pada JTextField.
+     */
+    private void setupPasteValidation() 
+    {
+        ((AbstractDocument) angka1Field.getDocument()).setDocumentFilter(new NumericFilter());
+        ((AbstractDocument) angka2Field.getDocument()).setDocumentFilter(new NumericFilter());
+    }
+
+    /**
+     * Filter Tingkat Dokumen:
+     * Mencegah user melakukan 'Paste' teks yang bukan angka dan mengizinkan teks placeholder.
+     */
+    class NumericFilter extends DocumentFilter 
+    {
+        @Override
+        public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException 
+        {
+            // Izinkan teks jika kosong, mengandung kata "input", atau format angka valid
+            if (text == null || text.isEmpty() || text.matches("[0-9.-]+") || text.contains("input")) 
+            {
+                super.replace(fb, offset, length, text, attrs);
+            }
+        }
+    }
+    
     /**
      * @param args the command line arguments
      */
@@ -284,10 +406,11 @@ public class PertambahanDuaAngka extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTextField angka1Field;
     private javax.swing.JTextField angka2Field;
+    private javax.swing.JButton btnHapus;
+    private javax.swing.JButton btnKeluar;
+    private javax.swing.JButton btnLanjut;
+    private javax.swing.JButton btnTambah;
     private javax.swing.JTextField hasilField;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
